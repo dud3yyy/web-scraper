@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from scrapers.crawler import Crawler, validate_url
+from scrapers.utils import deduplicate_collections
 from config.models import PageRecord
 from writers.json_writer import JSONWriter
 
@@ -199,6 +200,7 @@ def run(argv: list[str] | None = None) -> int:
             logger.error("No pages were collected; no output was written.")
             return 1
 
+        deduplicate_collections(records)
         path = output_path(args.output)
         JSONWriter(path).write(records)
 
