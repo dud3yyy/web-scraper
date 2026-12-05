@@ -1,7 +1,28 @@
 
+import json
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
+from config.models import PageRecord
+
+
+def deduplicate_collections(records: list[PageRecord]) -> None:
+    """Remove identical collection items in place across all pages in a run.
+
+    Keep the first occurrence, ignoring dictionary key order but preserving
+    list order when comparing items. Retain pages and empty collections.
+    """
+    seen: set[str] = set()
+    for record in records:
+        for collection in record["collections"]:
+            items = []
+            for item in collection["items"]:
+                key = json.dumps(item, sort_keys=True, ensure_ascii=False)
+                if key not in seen:
+                    seen.add(key)
+                    items.append(item)
+            collection["items"] = items
+            collection["count"] = len(items)
 
 
 def clean_text(tag: Tag | None) -> str:
